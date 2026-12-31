@@ -4,6 +4,7 @@ import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Slf4j
@@ -29,31 +30,25 @@ public class FestivalStatisticsThread extends Thread {
         log.error("Thread {} was interrupted", Thread.currentThread().getName(), e);
         break;
       }
-      if (!gate.isEmpty()) {
-        log.info("Attempting to read tickets");
-        readTickets();
-        log.info("Tickets successfully read");
-      }
-    }
-    if (!gate.isEmpty()) {
-      log.info("Attempting to read remaining tickets");
       readTickets();
-      log.info("Tickets successfully read after last check");
     }
+    readTickets();
   }
 
   private void readTickets() {
-    TicketType ticket = gate.getTicket();
-    while (ticket != null) {
+    List<TicketType> newTickets = gate.drainTickets();
+
+    for (TicketType ticket : newTickets) {
       int currentCount = countOfTickets.get(ticket);
       countOfTickets.put(ticket, currentCount + 1);
-
       numOfPeople++;
-      ticket = gate.getTicket();
     }
-    log.info("Attempting to print statistics");
-    printStatistics();
-    log.info("Statistics were printed successfully");
+
+    if (!newTickets.isEmpty()) {
+      log.info("Attempting to print statistics");
+      printStatistics();
+      log.info("Statistics were printed successfully");
+    }
   }
 
   private void initializeMap() {

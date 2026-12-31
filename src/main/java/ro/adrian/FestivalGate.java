@@ -1,11 +1,10 @@
 package ro.adrian;
 
-import lombok.Getter;
-
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Queue;
 
-@Getter
 public class FestivalGate {
 
   private final Queue<TicketType> tickets;
@@ -22,7 +21,14 @@ public class FestivalGate {
     return tickets.poll();
   }
 
-  public synchronized boolean isEmpty() {
-    return tickets.isEmpty();
+  public synchronized List<TicketType> drainTickets() {
+    List<TicketType> result = new ArrayList<>();
+
+    TicketType ticket;
+    while ((ticket = tickets.poll()) != null) {
+      result.add(ticket);
+    }
+
+    return result;
   }
 }
